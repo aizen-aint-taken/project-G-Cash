@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT G-CASH Practices</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #007AFF;
+    --blue-dark: #0056CC;
+    --blue-light: #e8f2ff;
+    --blue-mid: #3a9dff;
+    --green: #00B050;
+    --green-light: #e6f7ee;
+    --gray-100: #f5f7fa;
+    --gray-200: #eef0f4;
+    --gray-300: #d1d5e0;
+    --gray-500: #8A8FA8;
+    --gray-700: #3D4052;
+    --white: #ffffff;
+    --shadow-sm: 0 2px 8px rgba(0,122,255,0.08);
+    --shadow-md: 0 8px 24px rgba(0,122,255,0.14);
+    --shadow-lg: 0 16px 48px rgba(0,122,255,0.18);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #f0f4fb;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* PHONE WRAPPER */
+  .phone {
+    width: 100%;
+    max-width: 420px;
+    min-height: 100vh;
+    background: var(--gray-100);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* STATUS BAR */
+  .status-bar {
+    background: var(--blue);
+    padding: 14px 20px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .status-icons { display: flex; gap: 6px; align-items: center; }
+  .signal-bars { display: flex; gap: 2px; align-items: flex-end; }
+  .signal-bars span {
+    background: white;
+    border-radius: 1px;
+    width: 3px;
+    display: block;
+    opacity: 0.9;
+  }
+  .signal-bars span:nth-child(1) { height: 4px; }
+  .signal-bars span:nth-child(2) { height: 7px; }
+  .signal-bars span:nth-child(3) { height: 10px; }
+  .signal-bars span:nth-child(4) { height: 13px; }
+  .battery {
+    width: 22px; height: 11px;
+    border: 1.5px solid white;
+    border-radius: 2px;
+    position: relative;
+    display: flex; align-items: center; padding: 1.5px;
+  }
+  .battery::after {
+    content: '';
+    position: absolute;
+    right: -5px; top: 50%;
+    transform: translateY(-50%);
+    width: 3px; height: 6px;
+    background: white;
+    border-radius: 0 1px 1px 0;
+  }
+  .battery-fill {
+    width: 80%; height: 100%;
+    background: white;
+    border-radius: 1px;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--blue);
+    padding: 0 20px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    right: -40px; top: -60px;
+    width: 180px; height: 180px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    right: 30px; bottom: -80px;
+    width: 130px; height: 130px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0 20px;
+  }
+  .app-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .app-logo {
+    width: 36px; height: 36px;
+    background: white;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--blue);
+    letter-spacing: -0.5px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  .app-name {
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .app-sub {
+    font-size: 10px;
+    font-weight: 400;
+    opacity: 0.8;
+    display: block;
+    letter-spacing: 0.2px;
+  }
+  .header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .icon-btn {
+    width: 34px; height: 34px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    border: none;
+    backdrop-filter: blur(4px);
+    transition: background 0.2s;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.25); }
+  .icon-btn svg { width: 16px; height: 16px; fill: none; stroke: white; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* WALLET CARD */
+  .wallet-card {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 16px;
+    padding: 18px;
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 1;
+  }
+  .wallet-label {
+    color: rgba(255,255,255,0.75);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .wallet-amount {
+    color: white;
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .wallet-amount span { font-size: 22px; font-weight: 600; opacity: 0.85; vertical-align: top; padding-top: 6px; display: inline-block; }
+  .wallet-sub {
+    color: rgba(255,255,255,0.6);
+    font-size: 11px;
+    margin-bottom: 16px;
+  }
+  .wallet-stats {
+    display: flex;
+    gap: 12px;
+  }
+  .wallet-stat {
+    flex: 1;
+    background: rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stat-icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .stat-icon.green { background: rgba(0,176,80,0.25); }
+  .stat-icon.white { background: rgba(255,255,255,0.2); }
+  .stat-icon svg { width: 14px; height: 14px; }
+  .stat-info { display: flex; flex-direction: column; }
+  .stat-value { color: white; font-size: 14px; font-weight: 700; line-height: 1.2; }
+  .stat-label { color: rgba(255,255,255,0.6); font-size: 10px; font-weight: 400; }
+
+  /* QUICK ACTIONS */
+  .section { padding: 20px 16px 0; }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gray-700);
+    letter-spacing: 0.3px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+  .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .action-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+  }
+  .action-icon {
+    width: 52px; height: 52px;
+    border-radius: 15px;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .action-btn:hover .action-icon { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .action-icon svg { width: 22px; height: 22px; }
+  .action-icon.blue { background: var(--blue-light); }
+  .action-icon.blue svg { stroke: var(--blue); fill: none; }
+  .action-icon.green { background: var(--green-light); }
+  .action-icon.green svg { stroke: var(--green); fill: none; }
+  .action-icon.orange { background: #fff4e6; }
+  .action-icon.orange svg { stroke: #f07d00; fill: none; }
+  .action-icon.purple { background: #f0ebff; }
+  .action-icon.purple svg { stroke: #7b4fff; fill: none; }
+  .action-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--gray-700);
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  /* PROGRESS SECTION */
+  .progress-card {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 12px;
+  }
+  .prog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .prog-title { font-size: 14px; font-weight: 700; color: var(--gray-700); }
+  .prog-sub { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+  .prog-badge {
+    background: var(--green-light);
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.3px;
+  }
+  .prog-bar-wrap {
+    background: var(--gray-200);
+    border-radius: 99px;
+    height: 8px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .prog-bar {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--blue), var(--blue-mid));
+    width: 72%;
+    position: relative;
+    animation: progressLoad 1.2s ease-out;
+  }
+  @keyframes progressLoad {
+    from { width: 0; }
+    to { width: 72%; }
+  }
+  .prog-bar::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 12px;
+    background: rgba(255,255,255,0.4);
+    border-radius: 99px;
+  }
+  .prog-nums {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--gray-500);
+  }
+  .prog-nums strong { color: var(--blue); font-weight: 700; }
+
+  /* TRANSACTIONS */
+  .transactions { padding: 0 16px 20px; }
+  .txn-item {
+    background: white;
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.15s;
+    animation: slideUp 0.4s ease both;
+  }
+  .txn-item:nth-child(1) { animation-delay: 0.05s; }
+  .txn-item:nth-child(2) { animation-delay: 0.10s; }
+  .txn-item:nth-child(3) { animation-delay: 0.15s; }
+  .txn-item:nth-child(4) { animation-delay: 0.20s; }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .txn-item:hover { transform: translateY(-1px); }
+  .txn-ico {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .txn-ico.plastic { background: #e8f4ff; }
+  .txn-ico.paper { background: #fff4e6; }
+  .txn-ico.metal { background: #f0ebff; }
+  .txn-ico.glass { background: #e6fff6; }
+  .txn-ico svg { width: 20px; height: 20px; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  .txn-ico.plastic svg { stroke: #007AFF; }
+  .txn-ico.paper svg { stroke: #f07d00; }
+  .txn-ico.metal svg { stroke: #7b4fff; }
+  .txn-ico.glass svg { stroke: #00b880; }
+  .txn-info { flex: 1; }
+  .txn-name { font-size: 13px; font-weight: 600; color: var(--gray-700); }
+  .txn-date { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+  .txn-amount { text-align: right; }
+  .txn-value { font-size: 14px; font-weight: 700; color: var(--green); }
+  .txn-qty { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+
+  /* TABS */
+  .tab-bar {
+    display: flex;
+    background: white;
+    border-radius: 16px 16px 0 0;
+    padding: 10px 10px 0;
+    gap: 4px;
+    margin-top: 4px;
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.04);
+  }
+  .tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 4px 10px;
+    cursor: pointer;
+    border-radius: 12px 12px 0 0;
+    transition: background 0.2s;
+    position: relative;
+  }
+  .tab.active {
+    background: var(--blue-light);
+  }
+  .tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 20%; right: 20%;
+    height: 3px;
+    background: var(--blue);
+    border-radius: 3px 3px 0 0;
+  }
+  .tab svg { width: 20px; height: 20px; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tab.active svg { stroke: var(--blue); fill: none; }
+  .tab:not(.active) svg { stroke: var(--gray-500); fill: none; }
+  .tab-label {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .tab.active .tab-label { color: var(--blue); }
+  .tab:not(.active) .tab-label { color: var(--gray-500); }
+
+  /* NOTIFICATION DOT */
+  .notif-dot {
+    position: absolute;
+    top: 6px; right: 10px;
+    width: 7px; height: 7px;
+    background: #ff3b30;
+    border-radius: 50%;
+    border: 1.5px solid white;
+  }
+
+  /* SCROLL BODY */
+  .scroll-body {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 10px;
+  }
+  .scroll-body::-webkit-scrollbar { display: none; }
+
+  /* CHIP */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--blue);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 99px;
+    letter-spacing: 0.3px;
+  }
+  .chip-row { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .chip.outline { background: transparent; border: 1.5px solid var(--gray-300); color: var(--gray-500); }
+  .chip.green { background: var(--green); }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--gray-200); margin: 4px 0 14px; }
+
+  /* HEADER FADE-IN */
+  .header { animation: fadeDown 0.5s ease; }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="status-icons">
+      <div class="signal-bars">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+      <div class="battery"><div class="battery-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div class="app-brand">
+        <div class="app-logo">G$</div>
+        <div>
+          <div class="app-name">PROJECT G-CASH</div>
+          <span class="app-sub">School Eco Initiative</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+        <button class="icon-btn" style="position:relative;">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- WALLET CARD -->
+    <div class="wallet-card">
+      <div class="wallet-label">Total Income Generated</div>
+      <div class="wallet-amount"><span>₱</span> 425.89</div>
+      <div class="wallet-sub">From recycled materials · AY 2025–2026</div>
+      <div class="wallet-stats">
+        <div class="wallet-stat">
+          <div class="stat-icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#00b050" stroke-width="2" stroke-linecap="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">45</span>
+            <span class="stat-label">Items Sold</span>
+          </div>
+        </div>
+        <div class="wallet-stat">
+          <div class="stat-icon white">
+            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M21 10H3M16 2v4M8 2v4M3 6h18a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">12 days</span>
+            <span class="stat-label">This Month</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCROLL BODY -->
+  <div class="scroll-body">
+
+    <!-- QUICK ACTIONS -->
+    <div class="section">
+      <div class="section-title">Quick Actions</div>
+      <div class="quick-actions">
+        <div class="action-btn">
+          <div class="action-icon blue">
+            <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          </div>
+          <span class="action-label">Add Item</span>
+        </div>
+        <div class="action-btn">
+          <div class="action-icon green">
+            <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+          </div>
+          <span class="action-label">Sell Basura</span>
+        </div>
+        <div class="action-btn">
+          <div class="action-icon orange">
+            <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <span class="action-label">Report</span>
+        </div>
+        <div class="action-btn">
+          <div class="action-icon purple">
+            <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          </div>
+          <span class="action-label">History</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLLECTION PROGRESS -->
+    <div class="section">
+      <div class="section-title">Collection Goal</div>
+      <div class="progress-card">
+        <div class="prog-header">
+          <div>
+            <div class="prog-title">Monthly Target</div>
+            <div class="prog-sub">February 2026 · Basura Drive</div>
+          </div>
+          <div class="prog-badge">72% Done</div>
+        </div>
+        <div class="prog-bar-wrap">
+          <div class="prog-bar"></div>
+        </div>
+        <div class="prog-nums">
+          <span>₱<strong>425.89</strong> raised</span>
+          <span>Goal: ₱<strong>600.00</strong></span>
+        </div>
+      </div>
+
+      <!-- CATEGORY CHIPS -->
+      <div class="chip-row">
+        <span class="chip green">✓ Plastic</span>
+        <span class="chip">Paper</span>
+        <span class="chip outline">Metal</span>
+        <span class="chip outline">Glass</span>
+      </div>
+    </div>
+
+    <!-- RECYCLED MATERIALS IMAGE -->
+    <div class="section">
+      <div class="section-title">Recycled Materials from Basura</div>
+      <div style="border-radius:16px;overflow:hidden;box-shadow:var(--shadow-md);margin-bottom:20px;position:relative;">
+        <img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952" alt="Recycled Materials" style="width:100%;height:180px;object-fit:cover;display:block;">
+        <div style="position:absolute;bottom:0;left:0;right:0;padding:14px 16px;background:linear-gradient(to top, rgba(0,0,0,0.55), transparent);">
+          <span style="color:white;font-size:12px;font-weight:700;letter-spacing:0.3px;">🌿 School Eco Drive · Feb 2026</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT TRANSACTIONS -->
+    <div class="transactions">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <span class="section-title" style="margin-bottom:0;">Recent Sales</span>
+        <span style="font-size:12px;color:var(--blue);font-weight:600;cursor:pointer;">See All →</span>
+      </div>
+
+      <div class="txn-item">
+        <div class="txn-ico plastic">
+          <svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+        </div>
+        <div class="txn-info">
+          <div class="txn-name">Plastic Bottles (PET)</div>
+          <div class="txn-date">Feb 22, 2026 · Batch #012</div>
+        </div>
+        <div class="txn-amount">
+          <div class="txn-value">+₱128.50</div>
+          <div class="txn-qty">18 pcs</div>
+        </div>
+      </div>
+
+      <div class="txn-item">
+        <div class="txn-ico paper">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <div class="txn-info">
+          <div class="txn-name">Cardboard & Paper</div>
+          <div class="txn-date">Feb 19, 2026 · Batch #011</div>
+        </div>
+        <div class="txn-amount">
+          <div class="txn-value">+₱97.00</div>
+          <div class="txn-qty">12 pcs</div>
+        </div>
+      </div>
+
+      <div class="txn-item">
+        <div class="txn-ico metal">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+        </div>
+        <div class="txn-info">
+          <div class="txn-name">Tin Cans & Scrap</div>
+          <div class="txn-date">Feb 15, 2026 · Batch #010</div>
+        </div>
+        <div class="txn-amount">
+          <div class="txn-value">+₱115.39</div>
+          <div class="txn-qty">10 pcs</div>
+        </div>
+      </div>
+
+      <div class="txn-item">
+        <div class="txn-ico glass">
+          <svg viewBox="0 0 24 24"><path d="M8 2l-2 8h12l-2-8H8z"/><path d="M6 10l1.5 10h9L18 10"/></svg>
+        </div>
+        <div class="txn-info">
+          <div class="txn-name">Glass Bottles</div>
+          <div class="txn-date">Feb 10, 2026 · Batch #009</div>
+        </div>
+        <div class="txn-amount">
+          <div class="txn-value">+₱85.00</div>
+          <div class="txn-qty">5 pcs</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tab-bar">
+    <div class="tab active">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span class="tab-label">Home</span>
+    </div>
+    <div class="tab" style="position:relative;">
+      <div class="notif-dot"></div>
+      <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span class="tab-label">Earnings</span>
+    </div>
+    <div class="tab">
+      <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      <span class="tab-label">Reports</span>
+    </div>
+    <div class="tab">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/></svg>
+      <span class="tab-label">Profile</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>
